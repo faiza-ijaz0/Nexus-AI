@@ -1,0 +1,133 @@
+# NEXUS AI — uv workspace root (ADR-0009, ADR-0010).
+# This root is a virtual project: it is never built or published. It pins shared
+# development tooling and holds tool configuration for the whole repository.
+
+[project]
+name = "nexus-ai-workspace"
+version = "0.0.0"
+description = "NEXUS AI monorepo workspace root (not a distributable package)."
+requires-python = ">=3.12,<3.14"
+license = "MIT"
+dependencies = ["nexus-ai"]
+
+[dependency-groups]
+dev = [
+  "grimp>=3.5",
+  "import-linter>=2.1",
+  "mypy>=1.13",
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+required-version = ">=0.12"
+# Never download interpreters implicitly; use the installed Python (ADR-0010).
+python-downloads = "never"
+# Keep uv's cache inside the repository (git-ignored) so installs stay project-local.
+cache-dir = ".cache/uv"
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+nexus-ai = { workspace = true }
+
+# --------------------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["packages/nexus/src", "packages/nexus/tests", "scripts", "tests"]
+extend-exclude = [".cache", ".pnpm-store", "node_modules"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W",   # pycodestyle
+  "F",        # pyflakes
+  "I",        # isort
+  "N",        # pep8-naming
+  "UP",       # pyupgrade
+  "B",        # bugbear
+  "S",        # bandit (security)
+  "C4",       # comprehensions
+  "DTZ",      # timezone-aware datetimes
+  "T20",      # no print in library code
+  "PT",       # pytest style
+  "PTH",      # pathlib
+  "SIM",      # simplify
+  "ERA",      # commented-out code
+  "RUF",      # ruff-specific
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]           # assert is the pytest idiom
+"tests/**" = ["S101"]
+"scripts/**" = ["T201", "S603"]    # CLI scripts print and run fixed subprocess commands
+
+[tool.ruff.lint.isort]
+known-first-party = ["nexus"]
+
+[tool.ruff.format]
+line-ending = "lf"
+
+# --------------------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+explicit_package_bases = true
+mypy_path = ["packages/nexus/src", "packages/nexus", "."]
+files = ["packages/nexus/src", "packages/nexus/tests", "scripts", "tests"]
+exclude = ["^\\.cache/", "^node_modules/", "^\\.pnpm-store/"]
+
+# --------------------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["packages/nexus/tests", "tests"]
+addopts = [
+  "-ra",
+  "--strict-markers",
+  "--strict-config",
+  "--import-mode=importlib",
+]
+xfail_strict = true
+filterwarnings = ["error"]
+markers = [
+  "ollama: requires a locally configured Ollama server (opt-in, never gating CI; ADR-0007)",
+  "integration: requires PostgreSQL on 127.0.0.1:5432 (introduced in M1)",
+]
+
+# --------------------------------------------------------------------------- coverage
+[tool.coverage.run]
+source = ["nexus"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+fail_under = 90
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\."]
+
+# --------------------------------------------------------------------------- import-linter
+# Module boundaries (ADR-0001, PROJECT_PLAN.md §5.3–5.4). A complementary pytest
+# architecture test enforces the "only via application" rule that import-linter
+# cannot express (packages/nexus/tests/architecture).
+[tool.importlinter]
+root_package = "nexus"
+
+[[tool.importlinter.contracts]]
+id = "module-direction"
+name = "Module dependency direction (PROJECT_PLAN.md §5.4)"
+type = "layers"
+layers = [
+  "nexus.workflows",
+  "nexus.agents",
+  "nexus.evaluation",
+  "nexus.knowledge | nexus.pipelines | nexus.analytics | nexus.ml",
+  "nexus.datasets | nexus.ai",
+  "nexus.storage | nexus.jobs | nexus.observability",
+  "nexus.identity",
+  "nexus.core",
+]
