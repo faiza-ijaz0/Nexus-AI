@@ -1,0 +1,12 @@
+# pnpm workspace (ADR-0009). Workspace packages are added by later milestones:
+# apps/web (M3) and packages/api-client (M3).
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "!packages/nexus"
+
+# Keep the package store and metadata cache inside the repository (git-ignored) so installs
+# stay project-local.
+storeDir: .pnpm-store
+cacheDir: .cache/pnpm
+engineStrict: true

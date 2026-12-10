@@ -1,0 +1,30 @@
+{
+  "name": "nexus-ai",
+  "version": "0.0.0",
+  "private": true,
+  "description": "NEXUS AI: Intelligent Data & AI Operations Platform (monorepo root).",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.21.0",
+  "engines": {
+    "node": ">=24 <25",
+    "pnpm": ">=11 <12"
+  },
+  "scripts": {
+    "verify": "python scripts/verify.py",
+    "verify:py": "python scripts/verify.py --only python",
+    "verify:js": "python scripts/verify.py --only js",
+    "check:env": "python scripts/check_env.py",
+    "format": "python -m uv run --frozen ruff format . && python -m uv run --frozen ruff check --fix . && prettier --write .",
+    "lint:js": "eslint --max-warnings=0 .",
+    "format:check:js": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

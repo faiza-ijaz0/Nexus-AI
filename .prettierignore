@@ -1,0 +1,19 @@
+# Generated / vendored
+node_modules/
+.pnpm-store/
+.venv/
+.cache/
+.grimp_cache/
+coverage/
+htmlcov/
+dist/
+build/
+.next/
+pnpm-lock.yaml
+uv.lock
+
+# Python is formatted by ruff
+*.py
+
+# Markdown is hand-formatted (Prettier would re-align every table in the plan and ADRs)
+*.md
