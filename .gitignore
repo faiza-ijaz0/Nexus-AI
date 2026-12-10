@@ -1,0 +1,55 @@
+# ---- Secrets / local configuration (ADR-0011: never commit secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- Project-local caches and stores (installs stay inside the repo, git-ignored)
+.cache/
+.pnpm-store/
+.models/
+.data/
+
+# ---- Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.import_linter_cache/
+.grimp_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+dist/
+build/
+
+# ---- Node / web
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+pnpm-debug.log*
+
+# ---- Playwright (M3+)
+playwright-report/
+test-results/
+
+# ---- Editors / OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Logs
+*.log

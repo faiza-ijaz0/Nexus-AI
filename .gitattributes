@@ -1,0 +1,31 @@
+# Normalize all text to LF in the repository and working tree, independent of the
+# user's global core.autocrlf setting (ADR-0009).
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+# Binary assets
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.webp  binary
+*.pdf   binary
+*.zip   binary
+*.gz    binary
+*.parquet binary
+*.xlsx  binary
+*.onnx  binary
+*.joblib binary
+*.woff  binary
+*.woff2 binary
+
+# Lockfiles: generated; collapse in GitHub diffs and exclude from language stats
+uv.lock         linguist-generated=true
+pnpm-lock.yaml  linguist-generated=true
+
+# Documentation counts as documentation in GitHub language stats
+docs/** linguist-documentation=true

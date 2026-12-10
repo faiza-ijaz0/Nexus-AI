@@ -1,0 +1,22 @@
+{
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "editor.formatOnSave": true,
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.codeActionsOnSave": { "source.organizeImports.ruff": "explicit" }
+  },
+  "[javascript][typescript][json][jsonc][yaml]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": [],
+  "mypy-type-checker.importStrategy": "fromEnvironment",
+  "search.exclude": {
+    "**/.cache": true,
+    "**/.pnpm-store": true,
+    "**/.venv": true,
+    "**/node_modules": true
+  }
+}
