@@ -4,6 +4,7 @@ packages:
   - "apps/*"
   - "packages/*"
   - "!packages/nexus"
+  - "!apps/api"
 
 # Keep the package store and metadata cache inside the repository (git-ignored) so installs
 # stay project-local.

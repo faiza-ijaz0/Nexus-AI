@@ -8,11 +8,12 @@ version = "0.0.0"
 description = "NEXUS AI monorepo workspace root (not a distributable package)."
 requires-python = ">=3.12,<3.14"
 license = "MIT"
-dependencies = ["nexus-ai"]
+dependencies = ["nexus-ai", "nexus-api"]
 
 [dependency-groups]
 dev = [
   "grimp>=3.5",
+  "httpx2>=2.0,<3",
   "import-linter>=2.1",
   "mypy>=1.13",
   "pytest>=8.3",
@@ -29,16 +30,24 @@ python-downloads = "never"
 cache-dir = ".cache/uv"
 
 [tool.uv.workspace]
-members = ["packages/*"]
+members = ["packages/*", "apps/*"]
 
 [tool.uv.sources]
 nexus-ai = { workspace = true }
+nexus-api = { workspace = true }
 
 # --------------------------------------------------------------------------- ruff
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["packages/nexus/src", "packages/nexus/tests", "scripts", "tests"]
+src = [
+  "packages/nexus/src",
+  "packages/nexus/tests",
+  "apps/api/src",
+  "apps/api/tests",
+  "scripts",
+  "tests",
+]
 extend-exclude = [".cache", ".pnpm-store", "node_modules"]
 
 [tool.ruff.lint]
@@ -66,7 +75,7 @@ select = [
 "scripts/**" = ["T201", "S603"]    # CLI scripts print and run fixed subprocess commands
 
 [tool.ruff.lint.isort]
-known-first-party = ["nexus"]
+known-first-party = ["nexus", "nexus_api"]
 
 [tool.ruff.format]
 line-ending = "lf"
@@ -78,14 +87,22 @@ strict = true
 warn_unreachable = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 explicit_package_bases = true
-mypy_path = ["packages/nexus/src", "packages/nexus", "."]
-files = ["packages/nexus/src", "packages/nexus/tests", "scripts", "tests"]
+plugins = ["pydantic.mypy"]
+mypy_path = ["packages/nexus/src", "packages/nexus", "apps/api/src", "apps/api", "."]
+files = [
+  "packages/nexus/src",
+  "packages/nexus/tests",
+  "apps/api/src",
+  "apps/api/tests",
+  "scripts",
+  "tests",
+]
 exclude = ["^\\.cache/", "^node_modules/", "^\\.pnpm-store/"]
 
 # --------------------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
 minversion = "8.0"
-testpaths = ["packages/nexus/tests", "tests"]
+testpaths = ["packages/nexus/tests", "apps/api/tests", "tests"]
 addopts = [
   "-ra",
   "--strict-markers",
@@ -101,7 +118,7 @@ markers = [
 
 # --------------------------------------------------------------------------- coverage
 [tool.coverage.run]
-source = ["nexus"]
+source = ["nexus", "nexus_api"]
 branch = true
 
 [tool.coverage.report]

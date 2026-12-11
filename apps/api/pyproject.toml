@@ -1,0 +1,24 @@
+[project]
+name = "nexus-api"
+version = "0.0.0"
+description = "NEXUS AI API process: composition root (FastAPI app factory) and server entry point."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = "MIT"
+dependencies = [
+    "nexus-ai",
+    "uvicorn>=0.32,<1",
+]
+
+[project.scripts]
+nexus-api = "nexus_api.server:main"
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "nexus_api"
+
+[tool.uv.sources]
+nexus-ai = { workspace = true }

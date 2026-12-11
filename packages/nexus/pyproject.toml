@@ -6,7 +6,11 @@ readme = "README.md"
 requires-python = ">=3.12,<3.14"
 license = "MIT"
 # Runtime dependencies are added by the milestone that first needs them (M1+).
-dependencies = []
+dependencies = [
+    "fastapi>=0.115,<1",
+    "pydantic-settings>=2.6,<3",
+    "structlog>=24.4,<27",
+]
 
 [build-system]
 requires = ["uv_build>=0.12,<0.13"]

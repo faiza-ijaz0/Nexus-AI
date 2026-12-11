@@ -24,3 +24,4 @@ Rules:
 | [0012](0012-zero-budget-deployment-strategy.md) | $0 deployment strategy | Accepted | 2026-12-10 |
 | [0013](0013-local-environment-isolation.md) | Local environment isolation (PulseDesk exclusion) | Accepted | 2026-12-10 |
 | [0014](0014-feature-status-labeling.md) | Feature status labeling (Implemented / Demo/Mock / Optional real AI / Planned) | Accepted | 2026-12-10 |
+| [0015](0015-m1-backend-foundation-decisions.md) | M1 backend foundation decisions | Accepted | 2026-12-10 |

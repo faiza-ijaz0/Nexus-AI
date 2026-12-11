@@ -15,6 +15,7 @@
     "verify:py": "python scripts/verify.py --only python",
     "verify:js": "python scripts/verify.py --only js",
     "check:env": "python scripts/check_env.py",
+    "dev:api": "python -m uv run --frozen nexus-api",
     "format": "python -m uv run --frozen ruff format . && python -m uv run --frozen ruff check --fix . && prettier --write .",
     "lint:js": "eslint --max-warnings=0 .",
     "format:check:js": "prettier --check ."
