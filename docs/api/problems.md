@@ -80,5 +80,6 @@ is temporarily unavailable. Retrying later may succeed.
 ## Plain HTTP errors
 
 Other HTTP errors raised by routing, such as `405 Method Not Allowed`, use `"type": "about:blank"`.
-Their `title` is the standard reason phrase and their `code` is its snake-case form, for example
-`method_not_allowed`. Relevant headers such as `Allow` are kept.
+Their `title` is the RFC 9110 reason phrase and their `code` is its snake-case form, for example
+`method_not_allowed` or `unprocessable_content`. These values are fixed by NEXUS AI and do not vary
+with the server's Python version. Relevant headers such as `Allow` are kept.

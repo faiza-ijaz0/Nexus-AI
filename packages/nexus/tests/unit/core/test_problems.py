@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Iterator
+from http import HTTPStatus
 from pathlib import Path
 from typing import Any
 
@@ -9,6 +10,7 @@ import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
+from nexus.core.api import problem_details
 from nexus.core.api.problem_details import (
     INTERNAL_ERROR,
     PROBLEM_CATALOG,
@@ -261,3 +263,101 @@ def test_every_problem_type_is_documented() -> None:
     headings = set(re.findall(r"^### ([a-z-]+)$", docs.read_text(encoding="utf-8"), re.MULTILINE))
     anchors = {problem.uri.removeprefix(PROBLEM_TYPE_BASE) for problem in PROBLEM_CATALOG.values()}
     assert anchors == headings
+
+
+# --------------------------------------------------------------------------- version stability
+# Python 3.13 renamed four statuses to their RFC 9110 names (3.12 still reports the legacy
+# names). Problem codes are a public API contract, so they must not depend on the interpreter.
+
+RENAMED_IN_PY313 = {
+    # status: (stable RFC 9110 code, title, legacy Python 3.12 name, legacy 3.12 phrase)
+    413: (
+        "content_too_large",
+        "Content Too Large",
+        "REQUEST_ENTITY_TOO_LARGE",
+        "Request Entity Too Large",
+    ),
+    414: ("uri_too_long", "URI Too Long", "REQUEST_URI_TOO_LONG", "Request-URI Too Long"),
+    416: (
+        "range_not_satisfiable",
+        "Range Not Satisfiable",
+        "REQUESTED_RANGE_NOT_SATISFIABLE",
+        "Requested Range Not Satisfiable",
+    ),
+    422: (
+        "unprocessable_content",
+        "Unprocessable Content",
+        "UNPROCESSABLE_ENTITY",
+        "Unprocessable Entity",
+    ),
+}
+
+
+class _LegacyPython312Status:
+    """Stand-in for ``http.HTTPStatus`` that reports Python 3.12's legacy names and phrases."""
+
+    def __init__(self, value: int) -> None:
+        real = HTTPStatus(value)
+        legacy = RENAMED_IN_PY313.get(value)
+        self.value = value
+        self.name = legacy[2] if legacy else real.name
+        self.phrase = legacy[3] if legacy else real.phrase
+
+
+def _error_statuses() -> list[int]:
+    return [status.value for status in HTTPStatus if 400 <= status.value < 600]
+
+
+@pytest.mark.parametrize("status", sorted(RENAMED_IN_PY313))
+def test_renamed_statuses_use_stable_rfc9110_names(status: int) -> None:
+    code, title, legacy_name, legacy_phrase = RENAMED_IN_PY313[status]
+    problem = http_problem_type(status)
+    assert (problem.code, problem.title, problem.status) == (code, title, status)
+    assert problem.code != legacy_name.lower()
+    assert problem.title != legacy_phrase
+
+
+@pytest.mark.parametrize("status", sorted(RENAMED_IN_PY313))
+def test_renamed_statuses_are_identical_under_python312_names(
+    monkeypatch: pytest.MonkeyPatch, status: int
+) -> None:
+    expected = http_problem_type(status)
+    monkeypatch.setattr(problem_details, "HTTPStatus", _LegacyPython312Status)
+    assert http_problem_type(status) == expected
+
+
+def test_no_error_status_depends_on_the_interpreters_http_status_names(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    expected = {status: http_problem_type(status) for status in _error_statuses()}
+
+    def forbidden(value: int) -> HTTPStatus:
+        raise AssertionError(f"http.HTTPStatus consulted for error status {value}")
+
+    monkeypatch.setattr(problem_details, "HTTPStatus", forbidden)
+    assert {status: http_problem_type(status) for status in _error_statuses()} == expected
+
+
+def test_unrenamed_error_statuses_keep_their_standard_names() -> None:
+    # Unrelated behaviour is unchanged: statuses Python never renamed keep the stdlib values.
+    for status in _error_statuses():
+        if status in RENAMED_IN_PY313 or http_problem_type(status).code in PROBLEM_CATALOG:
+            continue
+        problem = http_problem_type(status)
+        assert (problem.code, problem.title) == (
+            HTTPStatus(status).name.lower(),
+            HTTPStatus(status).phrase,
+        )
+
+
+def test_non_error_statuses_still_use_standard_names() -> None:
+    assert (http_problem_type(302).code, http_problem_type(302).title) == ("found", "Found")
+
+
+@pytest.mark.parametrize("status", sorted(RENAMED_IN_PY313))
+def test_renamed_statuses_in_http_responses(client: TestClient, status: int) -> None:
+    code, title, legacy_name, _ = RENAMED_IN_PY313[status]
+    response = client.get(f"/http/{status}")
+    document = _problem(response, status)
+    assert (document["code"], document["title"], document["type"]) == (code, title, "about:blank")
+    assert legacy_name.lower() not in response.text

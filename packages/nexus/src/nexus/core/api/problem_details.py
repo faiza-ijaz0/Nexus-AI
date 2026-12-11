@@ -65,17 +65,71 @@ PROBLEM_CATALOG: Mapping[str, ProblemType] = {
 }
 
 
+# Code and title for every standard 4xx/5xx status, pinned to the RFC 9110 names (and the IANA
+# registry for statuses outside RFC 9110). They are deliberately not derived from
+# ``http.HTTPStatus``: Python 3.13 renamed 413, 414, 416 and 422 to their RFC 9110 names (for
+# example UNPROCESSABLE_ENTITY became UNPROCESSABLE_CONTENT), so a derived ``code`` would differ
+# between supported Python versions and break API clients that branch on it.
+_HTTP_ERROR_NAMES: Mapping[int, tuple[str, str]] = {
+    400: ("bad_request", "Bad Request"),
+    401: ("unauthorized", "Unauthorized"),
+    402: ("payment_required", "Payment Required"),
+    403: ("forbidden", "Forbidden"),
+    404: ("not_found", "Not Found"),
+    405: ("method_not_allowed", "Method Not Allowed"),
+    406: ("not_acceptable", "Not Acceptable"),
+    407: ("proxy_authentication_required", "Proxy Authentication Required"),
+    408: ("request_timeout", "Request Timeout"),
+    409: ("conflict", "Conflict"),
+    410: ("gone", "Gone"),
+    411: ("length_required", "Length Required"),
+    412: ("precondition_failed", "Precondition Failed"),
+    413: ("content_too_large", "Content Too Large"),
+    414: ("uri_too_long", "URI Too Long"),
+    415: ("unsupported_media_type", "Unsupported Media Type"),
+    416: ("range_not_satisfiable", "Range Not Satisfiable"),
+    417: ("expectation_failed", "Expectation Failed"),
+    418: ("im_a_teapot", "I'm a Teapot"),
+    421: ("misdirected_request", "Misdirected Request"),
+    422: ("unprocessable_content", "Unprocessable Content"),
+    423: ("locked", "Locked"),
+    424: ("failed_dependency", "Failed Dependency"),
+    425: ("too_early", "Too Early"),
+    426: ("upgrade_required", "Upgrade Required"),
+    428: ("precondition_required", "Precondition Required"),
+    429: ("too_many_requests", "Too Many Requests"),
+    431: ("request_header_fields_too_large", "Request Header Fields Too Large"),
+    451: ("unavailable_for_legal_reasons", "Unavailable For Legal Reasons"),
+    500: ("internal_server_error", "Internal Server Error"),
+    501: ("not_implemented", "Not Implemented"),
+    502: ("bad_gateway", "Bad Gateway"),
+    503: ("service_unavailable", "Service Unavailable"),
+    504: ("gateway_timeout", "Gateway Timeout"),
+    505: ("http_version_not_supported", "HTTP Version Not Supported"),
+    506: ("variant_also_negotiates", "Variant Also Negotiates"),
+    507: ("insufficient_storage", "Insufficient Storage"),
+    508: ("loop_detected", "Loop Detected"),
+    510: ("not_extended", "Not Extended"),
+    511: ("network_authentication_required", "Network Authentication Required"),
+}
+
+
 def http_problem_type(status: int) -> ProblemType:
     """Problem type for a bare HTTP error raised by routing or the framework.
 
     Statuses with a documented NEXUS problem type reuse it, so for example a missing route and
     a missing (or other tenant's) resource are indistinguishable (ADR-0002). Other statuses use
-    ``about:blank`` semantics: the title is the standard reason phrase.
+    ``about:blank`` semantics: the title is the RFC 9110 reason phrase and the code its
+    snake-case name, identical on every supported Python version.
     """
     for problem in PROBLEM_CATALOG.values():
         if problem.status == status and problem.code not in {"invalid_input", "validation_failed"}:
             return problem
+    if status in _HTTP_ERROR_NAMES:
+        code, phrase = _HTTP_ERROR_NAMES[status]
+        return ProblemType(code, status, phrase)
     try:
+        # Only non-error (1xx-3xx) statuses reach this point; none was renamed between versions.
         phrase = HTTPStatus(status).phrase
         code = HTTPStatus(status).name.lower()
     except ValueError:
